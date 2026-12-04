@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud de Trámites Académicos - ISTEEC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .uppercase-input { text-transform: uppercase; }
+        .lowercase-input { text-transform: lowercase; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 md:p-10">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100">
+        
+        <div class="bg-indigo-900 text-white p-8 md:p-10 text-center space-y-3">
+            <h1 class="text-2xl md:text-4xl font-black tracking-tight">Formulario de Solicitud de Trámites</h1>
+            <p class="text-lg md:text-2xl font-bold text-indigo-200 tracking-wide">Títulos y Certificaciones ISTEEC N° 9-013</p>
+            <p class="text-base md:text-xl text-indigo-200 font-semibold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-envelope text-indigo-300 text-2xl md:text-3xl"></i> titulos@isteec.edu.ar
+            </p>
+        </div>
+
+        <form id="formAlumno" onsubmit="enviarFormulario(event)" class="p-8 md:p-12 space-y-8">
+            
+            <!-- DATOS PERSONALES -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                    <i class="fa-solid fa-user text-indigo-600 text-2xl"></i> Datos Personales
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">CUIL (11 dígitos) *</label>
+                        <input type="text" id="cuil" required maxlength="11" minlength="11" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="EJ: 20123456789" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Tipo de Documento *</label>
+                        <select id="tipoDoc" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                            <option value="">Seleccionar...</option>
+                            <option value="DNI">DNI</option>
+                            <option value="DNI Extranjero">DOCUMENTO EXTRANJERO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Número de Documento (8 dígitos) *</label>
+                        <input type="text" id="documento" required maxlength="8" minlength="7" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="EJ: 35123456" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Apellido(s) *</label>
+                        <p class="text-xs text-slate-500 font-medium mb-2">(Consignar 2° Apellido de figurar en Partida de Nacimiento)</p>
+                        <input type="text" id="apellido" required oninput="convertirMayusculas(this); validarFlujoProgresivo();" placeholder="PÉREZ" class="uppercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Nombre(s) *</label>
+                        <p class="text-xs text-slate-500 font-medium mb-2">(Consignar tal cual figura en Partida de Nacimiento)</p>
+                        <input type="text" id="nombres" required oninput="convertirMayusculas(this); validarFlujoProgresivo();" placeholder="JUAN" class="uppercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Género *</label>
+                        <select id="genero" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                            <option value="">Seleccionar...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Fecha de Nacimiento *</label>
+                        <input type="date" id="fechaNac" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Lugar de Nacimiento *</label>
+                        <input type="text" id="lugarNac" required oninput="convertirMayusculas(this); validarFlujoProgresivo();" placeholder="EJ: GODOY CRUZ" class="uppercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Provincia *</label>
+                        <input type="text" id="provincia" required oninput="convertirMayusculas(this); validarFlujoProgresivo();" placeholder="EJ: MENDOZA" class="uppercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Nacionalidad *</label>
+                        <input type="text" id="nacionalidad" required oninput="convertirMayusculas(this); validarFlujoProgresivo();" placeholder="EJ: ARGENTINA" class="uppercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DATOS DE CONTACTO -->
+            <div class="space-y-6 pt-6 border-t-2 border-slate-100">
+                <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                    <i class="fa-solid fa-address-book text-indigo-600 text-2xl"></i> Datos de Contacto
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Correo Electrónico *</label>
+                        <input type="email" id="email" required oninput="convertirMinusculas(this); validarCoincidenciaEmail(); validarFlujoProgresivo();" placeholder="alumno@ejemplo.com" class="lowercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Confirmar Correo Electrónico *</label>
+                        <input type="email" id="confirmEmail" required oninput="convertirMinusculas(this); validarCoincidenciaEmail(); validarFlujoProgresivo();" placeholder="alumno@ejemplo.com" class="lowercase-input w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                        <p id="msgErrorEmail" class="text-xs text-red-600 font-bold mt-1.5 hidden"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Las direcciones de correo electrónico no coinciden.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-1">Teléfono (10 dígitos) *</label>
+                    <p class="text-xs text-slate-500 font-medium mb-2">(Código de área sin 0 y número sin 15. Ej: 2611234567)</p>
+                    <input type="tel" id="telefono" required maxlength="10" minlength="10" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="2611234567" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                </div>
+            </div>
+
+            <!-- BLOQUE DINÁMICO SEPARADO Y ORDENADO -->
+            <div id="bloqueTramite" class="space-y-6 pt-6 border-t-2 border-slate-100 opacity-50 pointer-events-none transition-all duration-300">
+                
+                <!-- 1. DATOS ACADÉMICOS -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                        <i class="fa-solid fa-id-card text-indigo-600 text-2xl"></i> Datos Académicos
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">N° de Legajo (5 dígitos) *</label>
+                            <input type="text" id="legajo" required maxlength="5" minlength="5" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="EJ: 12345" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Año de Ingreso *</label>
+                            <input type="text" id="anioIngreso" required maxlength="4" minlength="4" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="EJ: 2020" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Ingresó con Estudios *</label>
+                            <select id="ingresoEstudios" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Seleccionar...</option>
+                                <option value="Secundario Completo">Secundario Completo</option>
+                                <option value="Mayor de 25 c/ Sec. Incompleto">Mayor de 25 c/ Sec. Incompleto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Otros Estudios *</label>
+                            <select id="otrosEstudios" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="Ninguno">Ninguno</option>
+                                <option value="Terciario Incompleto">Terciario Incompleto</option>
+                                <option value="Terciario Completo">Terciario Completo</option>
+                                <option value="Universitario Incompleto">Universitario Incompleto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SEDE -->
+                <div class="space-y-4 pt-4">
+                    <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                        <i class="fa-solid fa-building-columns text-indigo-600 text-2xl"></i> Sede
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Sede *</label>
+                            <select id="sede" required onchange="actualizarCarrerasDinamicas(); verificarHabilitacionTramite(); validarFlujoProgresivo();" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Cargando Sedes...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Carrera *</label>
+                            <select id="carrera" required onchange="verificarHabilitacionTramite(); validarFlujoProgresivo();" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Seleccionar Sede primero...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TRÁMITE (Habilitado solo después de Sede y Carrera) -->
+                <div id="subBloqueTramite" class="space-y-4 pt-4 opacity-50 pointer-events-none transition-all duration-300">
+                    <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                        <i class="fa-solid fa-file-lines text-indigo-600 text-2xl"></i> Trámite
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Trámite a Solicitar *</label>
+                            <select id="tramite" required onchange="gestionarCambioTramite(); validarFlujoProgresivo();" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Cargando Trámites...</option>
+                            </select>
+                        </div>
+                        <div id="contenedorTipoEmision" class="hidden">
+                            <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Tipo de Emisión *</label>
+                            <select id="tipoTramite" onchange="actualizarOpcionesDocumentacion(); validarFlujoProgresivo();" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Seleccionar Tipo...</option>
+                                <option value="ORIGINAL">ORIGINAL</option>
+                                <option value="DUPLICADO">DUPLICADO</option>
+                                <option value="TRIPLICADO">TRIPLICADO</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="seccionDocumentacion" class="space-y-6 pt-6 border-t-2 border-slate-100 hidden">
+                <h2 class="text-xl font-extrabold text-slate-800 border-b-2 border-indigo-100 pb-3 flex items-center gap-3">
+                    <i class="fa-solid fa-file-pdf text-indigo-600 text-2xl"></i> Documentación Obligatoria (Formato PDF)
+                </h2>
+
+                <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 p-5 rounded-2xl text-sm md:text-base space-y-2 leading-relaxed">
+                    <p class="font-bold text-base md:text-lg"><i class="fa-solid fa-circle-info text-amber-600 mr-2"></i> Requisitos para la carga de archivos:</p>
+                    <p>• La documentación debe estar digitalizada en <strong>formato PDF</strong>.</p>
+                    <p>• Cada archivo debe pesar <strong>menos de 1 MB</strong>.</p>
+                </div>
+
+                <div id="contenedorArchivos" class="space-y-4"></div>
+            </div>
+
+            <div class="pt-8">
+                <button type="submit" id="btnEnviar" disabled class="w-full py-4 text-lg md:text-xl bg-slate-300 text-slate-500 font-extrabold rounded-2xl shadow transition-all duration-200 cursor-not-allowed">
+                    Enviar Solicitud
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modalExito" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-lg w-full text-center space-y-6">
+            <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-5xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-2xl md:text-3xl font-black text-slate-800">¡La solicitud del trámite ha sido enviada con éxito!</h3>
+            <p class="text-base text-slate-600">Se ha generado su solicitud bajo el N° de Trámite: <strong id="lblIdTramite" class="text-indigo-600 font-extrabold block text-2xl mt-2"></strong></p>
+            <button onclick="window.location.reload()" class="w-full py-4 bg-emerald-600 text-white font-extrabold text-lg rounded-2xl shadow-lg hover:bg-emerald-700 transition">
+                Aceptar y Finalizar
+            </button>
+        </div>
+    </div>
+
+    <div id="spinnerCarga" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex flex-col justify-center items-center p-4 z-50 text-white space-y-4">
+        <i class="fa-solid fa-circle-notch fa-spin text-6xl text-indigo-400"></i>
+        <p id="textoSpinner" class="font-extrabold text-xl md:text-2xl">Procesando y subiendo archivos en paralelo...</p>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby224rx36QrXIgR6Ubo7qjkq14ijEYFlQHMyzAGmkH9UdeIy-Z1xsGl2h1grQltD1kW/execc";
+        
+        let datosConfiguracionGlobal = { carreras: [], sedes: [], tramites: [] };
+        let archivosValidados = {};
+
+        window.onload = function() {
+            fetch(WEB_APP_URL + "?action=getConfig")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        datosConfiguracionGlobal = data;
+                        poblarSedesYTramites(data);
+                    } else {
+                        poblarOpcionesRespaldo();
+                    }
+                })
+                .catch(err => poblarOpcionesRespaldo());
+        };
+
+        function poblarSedesYTramites(data) {
+            const selectSede = document.getElementById('sede');
+            selectSede.innerHTML = '<option value="">Seleccionar Sede...</option>';
+            (data.sedes || []).filter(s => s.estado === 'Activo').forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.nombre.toUpperCase();
+                opt.textContent = s.nombre.toUpperCase();
+                selectSede.appendChild(opt);
+            });
+
+            const selectTramite = document.getElementById('tramite');
+            selectTramite.innerHTML = '<option value="">Seleccionar Trámite...</option>';
+            (data.tramites || []).filter(t => t.estado === 'Activo').forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.nombre.toUpperCase();
+                opt.textContent = t.nombre.toUpperCase();
+                selectTramite.appendChild(opt);
+            });
+        }
+
+        function poblarOpcionesRespaldo() {
+            const selectSede = document.getElementById('sede');
+            selectSede.innerHTML = '<option value="">Seleccionar Sede...</option><option value="CENTRAL">CENTRAL</option><option value="USPALLATA">USPALLATA</option>';
+
+            const selectTramite = document.getElementById('tramite');
+            selectTramite.innerHTML = '<option value="">Seleccionar Trámite...</option>' +
+                '<option value="TÍTULO DIGITAL">TÍTULO DIGITAL</option>' +
+                '<option value="ANALÍTICO COMPLETO">ANALÍTICO COMPLETO</option>' +
+                '<option value="ANALÍTICO INCOMPLETO">ANALÍTICO INCOMPLETO</option>' +
+                '<option value="CERTIFICACIÓN INTERMEDIA">CERTIFICACIÓN INTERMEDIA</option>' +
+                '<option value="CERTIFICACIÓN FORMACIÓN TÉCNICO PROFESIONAL N3">CERTIFICACIÓN FORMACIÓN TÉCNICO PROFESIONAL N3</option>';
+        }
+
+        function actualizarCarrerasDinamicas() {
+            const sedeSeleccionada = document.getElementById('sede').value;
+            const selectCarrera = document.getElementById('carrera');
+            selectCarrera.innerHTML = '<option value="">Seleccionar Carrera...</option>';
+
+            const carrerasActivas = (datosConfiguracionGlobal.carreras || []).filter(c => c.estado === 'Activo' && c.extra.toUpperCase() === sedeSeleccionada);
+            
+            if (carrerasActivas.length > 0) {
+                carrerasActivas.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.nombre.toUpperCase();
+                    opt.textContent = c.nombre.toUpperCase();
+                    selectCarrera.appendChild(opt);
+                });
+            } else {
+                ["PROFESORADO DE EDUCACIÓN FÍSICA", "TECNICATURA SUPERIOR EN ENFERMERÍA"].forEach(cb => {
+                    const opt = document.createElement('option');
+                    opt.value = cb;
+                    opt.textContent = cb;
+                    selectCarrera.appendChild(opt);
+                });
+            }
+            verificarHabilitacionTramite();
+        }
+
+        function verificarHabilitacionTramite() {
+            const sede = document.getElementById('sede').value;
+            const carrera = document.getElementById('carrera').value;
+            const subBloque = document.getElementById('subBloqueTramite');
+
+            if (sede !== "" && carrera !== "") {
+                subBloque.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                subBloque.classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('tramite').value = "";
+                document.getElementById('tipoTramite').value = "";
+                document.getElementById('contenedorTipoEmision').classList.add('hidden');
+                document.getElementById('seccionDocumentacion').classList.add('hidden');
+            }
+        }
+
+        function requiereTipoEmision(tramiteVal) {
+            if (!tramiteVal) return false;
+            const tr = tramiteVal.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            return tr.includes("intermedia") ||
+                   tr.includes("tecnico profesional") ||
+                   tr.includes("formacion tecnico") ||
+                   tr.includes("cftp") ||
+                   tr.includes("titulo");
+        }
+
+        function gestionarCambioTramite() {
+            const tramite = document.getElementById('tramite').value;
+            const contTipo = document.getElementById('contenedorTipoEmision');
+            const selTipo = document.getElementById('tipoTramite');
+
+            selTipo.value = "";
+            if (requiereTipoEmision(tramite)) {
+                contTipo.classList.remove('hidden');
+                selTipo.required = true;
+            } else {
+                contTipo.classList.add('hidden');
+                selTipo.required = false;
+            }
+            actualizarOpcionesDocumentacion();
+        }
+
+        function convertirMayusculas(input) { input.value = input.value.toUpperCase(); }
+        function convertirMinusculas(input) { input.value = input.value.toLowerCase(); }
+        function validarSoloNumeros(input) { input.value = input.value.replace(/[^0-9]/g, ''); }
+
+        function validarCoincidenciaEmail() {
+            const email = document.getElementById('email').value.trim();
+            const confirmEmail = document.getElementById('confirmEmail').value.trim();
+            const msgError = document.getElementById('msgErrorEmail');
+            if (confirmEmail.length > 0 && email !== confirmEmail) {
+                msgError.classList.remove('hidden');
+                return false;
+            } else {
+                msgError.classList.add('hidden');
+                return email.length > 0 && email === confirmEmail;
+            }
+        }
+
+        function validarFlujoProgresivo() {
+            const cuil = document.getElementById('cuil').value.trim();
+            const tipoDoc = document.getElementById('tipoDoc').value;
+            const documento = document.getElementById('documento').value.trim();
+            const apellido = document.getElementById('apellido').value.trim();
+            const nombres = document.getElementById('nombres').value.trim();
+            const genero = document.getElementById('genero').value;
+            const fechaNac = document.getElementById('fechaNac').value;
+            const lugarNac = document.getElementById('lugarNac').value.trim();
+            const provincia = document.getElementById('provincia').value.trim();
+            const nacionalidad = document.getElementById('nacionalidad').value.trim();
+            const emailValido = validarCoincidenciaEmail();
+            const telefono = document.getElementById('telefono').value.trim();
+
+            const datosPersonalesCompletos = cuil.length === 11 && tipoDoc !== "" && documento.length >= 7 && 
+                                             apellido !== "" && nombres !== "" && genero !== "" && fechaNac !== "" && 
+                                             lugarNac !== "" && provincia !== "" && nacionalidad !== "" && 
+                                             emailValido && telefono.length === 10;
+
+            const bloqueTramite = document.getElementById('bloqueTramite');
+            if (datosPersonalesCompletos) {
+                bloqueTramite.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                bloqueTramite.classList.add('opacity-50', 'pointer-events-none');
+            }
+            evaluarEstadoBotonEnviar();
+        }
+
+        function actualizarOpcionesDocumentacion() {
+            const tramite = document.getElementById('tramite').value;
+            const tipoTramite = document.getElementById('tipoTramite').value;
+            const seccion = document.getElementById('seccionDocumentacion');
+            const contenedor = document.getElementById('contenedorArchivos');
+
+            contenedor.innerHTML = '';
+            archivosValidados = {};
+
+            const necesitaTipo = requiereTipoEmision(tramite);
+            if (!tramite || (necesitaTipo && !tipoTramite)) {
+                seccion.classList.add('hidden');
+                evaluarEstadoBotonEnviar();
+                return;
+            }
+
+            seccion.classList.remove('hidden');
+            let requisitos = [
+                "1-PARTIDA DE NACIMIENTO",
+                "2-COPIA DNI",
+                "3-ANALÍTICO SECUNDARIO",
+                "4-CONSTANCIA DE CUIL",
+                "5-COMPROBANTE DE PAGO"
+            ];
+
+            const tipoNorm = String(tipoTramite || "").toUpperCase().trim();
+            if (necesitaTipo && (tipoNorm === "DUPLICADO" || tipoNorm === "TRIPLICADO")) {
+                requisitos.push("6-DENUNCIA DE EXTRAVÍO");
+            }
+
+            requisitos.forEach((etiqueta, idx) => {
+                const idField = 'file_' + idx;
+                archivosValidados[idField] = false;
+                const div = document.createElement('div');
+                div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3";
+                div.innerHTML = `
+                    <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
+                    <div class="flex items-center gap-3">
+                        <input type="file" id="${idField}" accept="application/pdf" onchange="validarArchivo('${idField}')" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:bg-indigo-100 file:text-indigo-800">
+                        <span id="icon_${idField}" class="text-2xl text-slate-300"><i class="fa-solid fa-circle-xmark text-red-500"></i></span>
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+            evaluarEstadoBotonEnviar();
+        }
+
+        function validarArchivo(idField) {
+            const fileInput = document.getElementById(idField);
+            const iconSpan = document.getElementById('icon_' + idField);
+            const file = fileInput.files[0];
+
+            if (!file || file.type !== 'application/pdf' || file.size > 1048576) {
+                if (file && file.size > 1048576) alert('El archivo supera 1 MB.');
+                if (file && file.type !== 'application/pdf') alert('Debe ser formato PDF.');
+                fileInput.value = '';
+                archivosValidados[idField] = false;
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
+            } else {
+                archivosValidados[idField] = true;
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+            }
+            evaluarEstadoBotonEnviar();
+        }
+
+        function evaluarEstadoBotonEnviar() {
+            const btn = document.getElementById('btnEnviar');
+            const legajo = document.getElementById('legajo').value.trim();
+            const anio = document.getElementById('anioIngreso').value.trim();
+            const ing = document.getElementById('ingresoEstudios').value;
+            const sede = document.getElementById('sede').value;
+            const carrera = document.getElementById('carrera').value;
+            const tramite = document.getElementById('tramite').value;
+            const tipoT = document.getElementById('tipoTramite').value;
+            const necesitaTipo = requiereTipoEmision(tramite);
+
+            const datosCompletosExtra = legajo.length === 5 && anio.length === 4 && ing !== "" &&
+                                        sede !== "" && carrera !== "" && tramite !== "" &&
+                                        (!necesitaTipo || tipoT !== "");
+
+            const totalCampos = Object.keys(archivosValidados).length;
+            const todosArchivosValidos = totalCampos > 0 && Object.values(archivosValidados).every(val => val === true);
+
+            if (datosCompletosExtra && todosArchivosValidos) {
+                btn.disabled = false;
+                btn.className = "w-full py-4 text-lg bg-indigo-600 text-white font-extrabold rounded-2xl shadow-xl hover:bg-indigo-700 cursor-pointer";
+            } else {
+                btn.disabled = true;
+                btn.className = "w-full py-4 text-lg bg-slate-300 text-slate-500 font-extrabold rounded-2xl cursor-not-allowed";
+            }
+        }
+
+        const post = (body) => fetch(WEB_APP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body)
+        }).then(r => r.json());
+
+        async function enviarFormulario(e) {
+            e.preventDefault();
+            document.getElementById('spinnerCarga').classList.remove('hidden');
+
+            try {
+                const tramiteSeleccionado = document.getElementById('tramite').value;
+                const tipoEmisionVal = requiereTipoEmision(tramiteSeleccionado)
+                    ? document.getElementById('tipoTramite').value
+                    : "N/A";
+
+                const datosForm = {
+                    sede: document.getElementById('sede').value,
+                    tramite: tramiteSeleccionado,
+                    tipoTramite: tipoEmisionVal,
+                    carrera: document.getElementById('carrera').value,
+                    legajo: document.getElementById('legajo').value,
+                    apellido: document.getElementById('apellido').value,
+                    nombres: document.getElementById('nombres').value,
+                    tipoDoc: document.getElementById('tipoDoc').value,
+                    documento: document.getElementById('documento').value,
+                    cuil: document.getElementById('cuil').value,
+                    genero: document.getElementById('genero').value,
+                    fechaNac: document.getElementById('fechaNac').value,
+                    lugarNac: document.getElementById('lugarNac').value,
+                    provincia: document.getElementById('provincia').value,
+                    nacionalidad: document.getElementById('nacionalidad').value,
+                    email: document.getElementById('email').value,
+                    telefono: document.getElementById('telefono').value,
+                    anioIngreso: document.getElementById('anioIngreso').value,
+                    ingresoEstudios: document.getElementById('ingresoEstudios').value,
+                    otrosEstudios: document.getElementById('otrosEstudios').value
+                };
+
+                const archivos = [];
+                for (const idField in archivosValidados) {
+                    const fileInput = document.getElementById(idField);
+                    if (fileInput && fileInput.files[0]) {
+                        const file = fileInput.files[0];
+                        const labelText = fileInput.closest('.flex').previousElementSibling.querySelector('label').innerText.replace(' *', '');
+                        archivos.push({ etiqueta: labelText, nombre: file.name, base64: await convertirABase64(file) });
+                    }
+                }
+
+                const creado = await post({ accion: 'crear', datosForm });
+                if (creado.status !== 'success') {
+                    throw new Error(creado.message || 'Error al crear el trámite');
+                }
+
+                const resultados = await Promise.all(
+                    archivos.map(a => post({ accion: 'archivo', carpetaId: creado.carpetaId, archivo: a }))
+                );
+                if (resultados.some(r => r.status !== 'success')) {
+                    throw new Error('Falló la subida de uno o más archivos');
+                }
+
+                const linksStr = resultados.map(r => r.etiqueta + ": " + r.url).join(" | ");
+                await post({
+                    accion: 'cerrar',
+                    idTramite: creado.idTramite,
+                    sede: datosForm.sede,
+                    links: linksStr,
+                    datosFormOpcional: datosForm
+                });
+
+                document.getElementById('spinnerCarga').classList.add('hidden');
+                document.getElementById('lblIdTramite').innerText = creado.idTramite;
+                document.getElementById('modalExito').classList.remove('hidden');
+            } catch (err) {
+                document.getElementById('spinnerCarga').classList.add('hidden');
+                alert("Error al enviar: " + err.toString());
+            }
+        }
+
+        function convertirABase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+    </script>
+</body>
+</html>
