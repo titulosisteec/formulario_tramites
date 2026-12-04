@@ -251,7 +251,7 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby224rx36QrXIgR6Ubo7qjkq14ijEYFlQHMyzAGmkH9UdeIy-Z1xsGl2h1grQltD1kW/execc";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby224rx36QrXIgR6Ubo7qjkq14ijEYFlQHMyzAGmkH9UdeIy-Z1xsGl2h1grQltD1kW/exec";
         
         let datosConfiguracionGlobal = { carreras: [], sedes: [], tramites: [] };
         let archivosValidados = {};
