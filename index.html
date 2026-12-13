@@ -498,14 +498,17 @@
                 const idField = 'file_' + idx;
                 archivosValidados[idField] = false;
                 const div = document.createElement('div');
-                div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3";
+                div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 space-y-2";
                 div.dataset.etiqueta = etiqueta;
                 div.innerHTML = `
-                    <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
-                    <div class="flex items-center gap-3">
-                        <input type="file" id="${idField}" accept="application/pdf" onchange="validarArchivo('${idField}')" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:bg-indigo-100 file:text-indigo-800">
-                        <span id="icon_${idField}" class="text-2xl text-slate-300"><i class="fa-solid fa-circle-xmark text-red-500"></i></span>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
+                        <div class="flex items-center gap-3">
+                            <input type="file" id="${idField}" accept="application/pdf" onchange="validarArchivo('${idField}')" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:bg-indigo-100 file:text-indigo-800">
+                            <span id="icon_${idField}" class="text-2xl text-slate-300"><i class="fa-solid fa-circle-xmark text-red-500"></i></span>
+                        </div>
                     </div>
+                    <p id="err_${idField}" class="text-xs text-red-600 font-bold hidden"><i class="fa-solid fa-triangle-exclamation mr-1"></i><span></span></p>
                 `;
                 contenedor.appendChild(div);
             });
@@ -515,17 +518,33 @@
         function validarArchivo(idField) {
             const fileInput = document.getElementById(idField);
             const iconSpan = document.getElementById('icon_' + idField);
+            const errP = document.getElementById('err_' + idField);
+            const errText = errP ? errP.querySelector('span') : null;
             const file = fileInput.files[0];
 
-            if (!file || file.type !== 'application/pdf' || file.size > 1048576) {
-                if (file && file.size > 1048576) alert('El archivo supera 1 MB.');
-                if (file && file.type !== 'application/pdf') alert('Debe ser formato PDF.');
+            function setErrorArchivo(mensaje) {
                 fileInput.value = '';
                 archivosValidados[idField] = false;
                 iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
+                if (errP && errText) {
+                    errText.textContent = mensaje;
+                    errP.classList.remove('hidden');
+                }
+            }
+
+            if (!file) {
+                fileInput.value = '';
+                archivosValidados[idField] = false;
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
+                if (errP) errP.classList.add('hidden');
+            } else if (file.type !== 'application/pdf') {
+                setErrorArchivo('Debe ser formato PDF.');
+            } else if (file.size > 1048576) {
+                setErrorArchivo('El archivo supera el límite permitido de 1 MB. Reducí su tamaño e intentá nuevamente.');
             } else {
                 archivosValidados[idField] = true;
                 iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+                if (errP) errP.classList.add('hidden');
             }
             evaluarEstadoBotonEnviar();
         }
@@ -730,7 +749,8 @@
                     const fileInput = document.getElementById(idField);
                     if (fileInput && fileInput.files[0]) {
                         const file = fileInput.files[0];
-                        const labelText = fileInput.closest('.flex').previousElementSibling.querySelector('label').innerText.replace(' *', '');
+                        const fila = fileInput.closest('[data-etiqueta]');
+                        const labelText = fila ? fila.dataset.etiqueta : idField;
                         archivos.push({ etiqueta: labelText, nombre: file.name, base64: await convertirABase64(file) });
                     }
                 }
@@ -776,3 +796,6 @@
     </script>
 </body>
 </html>
+```[cite: 2]
+
+Cuando lo subas a GitHub, al seleccionar un archivo PDF de más de 1 MB ya no abrirá la ventana emergente con el dominio de GitHub; mostrará el aviso en rojo justo debajo del campo de ese archivo[cite: 2].
