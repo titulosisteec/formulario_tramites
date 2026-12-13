@@ -288,16 +288,14 @@
             const form = document.getElementById('formAlumno');
             if (!form) return;
 
-            form.addEventListener('focusout', function(e) {
-                if (e.target && e.target.matches('input, select, textarea')) {
-                    mostrarAvisoFaltantes = true;
+            form.addEventListener('input', function(e) {
+                if (mostrarAvisoFaltantes && e.target && e.target.matches('input, select, textarea')) {
                     evaluarEstadoBotonEnviar();
                 }
             });
 
             form.addEventListener('change', function(e) {
-                if (e.target && e.target.matches('input, select, textarea')) {
-                    mostrarAvisoFaltantes = true;
+                if (mostrarAvisoFaltantes && e.target && e.target.matches('input, select, textarea')) {
                     evaluarEstadoBotonEnviar();
                 }
             });
@@ -549,13 +547,21 @@
             evaluarEstadoBotonEnviar();
         }
 
+        function limpiarMarcasFaltantes() {
+            const form = document.getElementById('formAlumno');
+            if (!form) return;
+            form.querySelectorAll('.campo-faltante').forEach(el => el.classList.remove('campo-faltante'));
+        }
+
         function obtenerCamposFaltantes() {
             const faltantes = [];
 
             function marcar(el, esFaltante, etiqueta) {
                 if (!el) return;
                 if (esFaltante) {
-                    el.classList.add('campo-faltante');
+                    if (mostrarAvisoFaltantes) {
+                        el.classList.add('campo-faltante');
+                    }
                     faltantes.push({ etiqueta: etiqueta, elemento: el });
                 } else {
                     el.classList.remove('campo-faltante');
@@ -655,6 +661,11 @@
             const aviso = document.getElementById('avisoCamposFaltantes');
             const lista = document.getElementById('listaCamposFaltantes');
 
+            if (!mostrarAvisoFaltantes) {
+                limpiarMarcasFaltantes();
+                if (aviso) aviso.classList.add('hidden');
+            }
+
             const faltantes = obtenerCamposFaltantes();
             const legajo = document.getElementById('legajo').value.trim();
             const anio = document.getElementById('anioIngreso').value.trim();
@@ -673,6 +684,8 @@
             const todosArchivosValidos = totalCampos > 0 && Object.values(archivosValidados).every(val => val === true);
 
             if (faltantes.length === 0 && datosCompletosExtra && todosArchivosValidos) {
+                mostrarAvisoFaltantes = false;
+                limpiarMarcasFaltantes();
                 btn.disabled = false;
                 btn.className = "w-full py-4 text-lg bg-indigo-600 text-white font-extrabold rounded-2xl shadow-xl hover:bg-indigo-700 cursor-pointer";
                 if (aviso) aviso.classList.add('hidden');
