@@ -9,6 +9,10 @@
     <style>
         .uppercase-input { text-transform: uppercase; }
         .lowercase-input { text-transform: lowercase; }
+        .campo-faltante {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 md:p-10">
@@ -139,7 +143,9 @@
                         </div>
                         <div>
                             <label class="block text-xs md:text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">Año de Ingreso *</label>
-                            <input type="text" id="anioIngreso" required maxlength="4" minlength="4" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder="EJ: 2020" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                            <select id="anioIngreso" required onchange="validarFlujoProgresivo()" class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                                <option value="">Seleccionar año...</option>
+                            </select>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -224,6 +230,14 @@
                 <div id="contenedorArchivos" class="space-y-4"></div>
             </div>
 
+            <!-- AVISO VISUAL DE CAMPOS FALTANTES -->
+            <div id="avisoCamposFaltantes" class="hidden bg-red-50 border-2 border-red-300 text-red-900 p-4 md:p-5 rounded-2xl text-sm md:text-base space-y-1.5">
+                <p class="font-extrabold flex items-center gap-2 text-red-700">
+                    <i class="fa-solid fa-circle-exclamation"></i> Faltan completar o corregir campos obligatorios:
+                </p>
+                <p id="listaCamposFaltantes" class="font-medium leading-relaxed"></p>
+            </div>
+
             <div class="pt-8">
                 <button type="submit" id="btnEnviar" disabled class="w-full py-4 text-lg md:text-xl bg-slate-300 text-slate-500 font-extrabold rounded-2xl shadow transition-all duration-200 cursor-not-allowed">
                     Enviar Solicitud
@@ -255,8 +269,43 @@
         
         let datosConfiguracionGlobal = { carreras: [], sedes: [], tramites: [] };
         let archivosValidados = {};
+        let mostrarAvisoFaltantes = false;
+
+        function poblarAniosIngreso() {
+            const selectAnio = document.getElementById('anioIngreso');
+            if (!selectAnio) return;
+            const anioActual = new Date().getFullYear();
+            selectAnio.innerHTML = '<option value="">Seleccionar año...</option>';
+            for (let anio = anioActual; anio >= 1990; anio--) {
+                const opt = document.createElement('option');
+                opt.value = String(anio);
+                opt.textContent = String(anio);
+                selectAnio.appendChild(opt);
+            }
+        }
+
+        function registrarEventosCamposFaltantes() {
+            const form = document.getElementById('formAlumno');
+            if (!form) return;
+
+            form.addEventListener('focusout', function(e) {
+                if (e.target && e.target.matches('input, select, textarea')) {
+                    mostrarAvisoFaltantes = true;
+                    evaluarEstadoBotonEnviar();
+                }
+            });
+
+            form.addEventListener('change', function(e) {
+                if (e.target && e.target.matches('input, select, textarea')) {
+                    mostrarAvisoFaltantes = true;
+                    evaluarEstadoBotonEnviar();
+                }
+            });
+        }
 
         window.onload = function() {
+            poblarAniosIngreso();
+            registrarEventosCamposFaltantes();
             fetch(WEB_APP_URL + "?action=getConfig")
                 .then(res => res.json())
                 .then(data => {
@@ -450,6 +499,7 @@
                 archivosValidados[idField] = false;
                 const div = document.createElement('div');
                 div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3";
+                div.dataset.etiqueta = etiqueta;
                 div.innerHTML = `
                     <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
                     <div class="flex items-center gap-3">
@@ -480,8 +530,113 @@
             evaluarEstadoBotonEnviar();
         }
 
+        function obtenerCamposFaltantes() {
+            const faltantes = [];
+
+            function marcar(el, esFaltante, etiqueta) {
+                if (!el) return;
+                if (esFaltante) {
+                    el.classList.add('campo-faltante');
+                    faltantes.push({ etiqueta: etiqueta, elemento: el });
+                } else {
+                    el.classList.remove('campo-faltante');
+                }
+            }
+
+            const cuilEl = document.getElementById('cuil');
+            marcar(cuilEl, cuilEl.value.trim().length !== 11, 'CUIL (11 dígitos)');
+
+            const tipoDocEl = document.getElementById('tipoDoc');
+            marcar(tipoDocEl, tipoDocEl.value === '', 'Tipo de Documento');
+
+            const docEl = document.getElementById('documento');
+            marcar(docEl, docEl.value.trim().length < 7, 'Número de Documento');
+
+            const apellidoEl = document.getElementById('apellido');
+            marcar(apellidoEl, apellidoEl.value.trim() === '', 'Apellido(s)');
+
+            const nombresEl = document.getElementById('nombres');
+            marcar(nombresEl, nombresEl.value.trim() === '', 'Nombre(s)');
+
+            const generoEl = document.getElementById('genero');
+            marcar(generoEl, generoEl.value === '', 'Género');
+
+            const fechaNacEl = document.getElementById('fechaNac');
+            marcar(fechaNacEl, fechaNacEl.value === '', 'Fecha de Nacimiento');
+
+            const lugarNacEl = document.getElementById('lugarNac');
+            marcar(lugarNacEl, lugarNacEl.value.trim() === '', 'Lugar de Nacimiento');
+
+            const provinciaEl = document.getElementById('provincia');
+            marcar(provinciaEl, provinciaEl.value.trim() === '', 'Provincia');
+
+            const nacionalidadEl = document.getElementById('nacionalidad');
+            marcar(nacionalidadEl, nacionalidadEl.value.trim() === '', 'Nacionalidad');
+
+            const emailEl = document.getElementById('email');
+            const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+            marcar(emailEl, !emailValido, 'Correo Electrónico');
+
+            const confirmEmailEl = document.getElementById('confirmEmail');
+            const coinciden = validarCoincidenciaEmail();
+            marcar(confirmEmailEl, !coinciden, 'Confirmar Correo Electrónico');
+
+            const telEl = document.getElementById('telefono');
+            marcar(telEl, telEl.value.trim().length !== 10, 'Teléfono (10 dígitos)');
+
+            const bloqueTramite = document.getElementById('bloqueTramite');
+            if (!bloqueTramite.classList.contains('pointer-events-none')) {
+                const legajoEl = document.getElementById('legajo');
+                marcar(legajoEl, legajoEl.value.trim().length !== 5, 'N° de Legajo (5 dígitos)');
+
+                const anioEl = document.getElementById('anioIngreso');
+                marcar(anioEl, anioEl.value === '', 'Año de Ingreso');
+
+                const ingEstEl = document.getElementById('ingresoEstudios');
+                marcar(ingEstEl, ingEstEl.value === '', 'Ingresó con Estudios');
+
+                const otrosEstEl = document.getElementById('otrosEstudios');
+                marcar(otrosEstEl, otrosEstEl.value === '', 'Otros Estudios');
+
+                const sedeEl = document.getElementById('sede');
+                marcar(sedeEl, sedeEl.value === '', 'Sede');
+
+                const carreraEl = document.getElementById('carrera');
+                marcar(carreraEl, carreraEl.value === '', 'Carrera');
+
+                const subBloque = document.getElementById('subBloqueTramite');
+                if (!subBloque.classList.contains('pointer-events-none')) {
+                    const tramiteEl = document.getElementById('tramite');
+                    marcar(tramiteEl, tramiteEl.value === '', 'Trámite a Solicitar');
+
+                    const tipoTramiteEl = document.getElementById('tipoTramite');
+                    if (requiereTipoEmision(tramiteEl.value)) {
+                        marcar(tipoTramiteEl, tipoTramiteEl.value === '', 'Tipo de Emisión');
+                    } else {
+                        tipoTramiteEl.classList.remove('campo-faltante');
+                    }
+                }
+            }
+
+            const secDoc = document.getElementById('seccionDocumentacion');
+            if (!secDoc.classList.contains('hidden')) {
+                Object.keys(archivosValidados).forEach(function(idField) {
+                    const fileInput = document.getElementById(idField);
+                    const fila = fileInput ? fileInput.closest('[data-etiqueta]') : null;
+                    const etiqueta = fila ? fila.dataset.etiqueta : idField;
+                    marcar(fileInput, !archivosValidados[idField], etiqueta);
+                });
+            }
+
+            return faltantes;
+        }
+
         function evaluarEstadoBotonEnviar() {
             const btn = document.getElementById('btnEnviar');
+            const aviso = document.getElementById('avisoCamposFaltantes');
+            const lista = document.getElementById('listaCamposFaltantes');
+
+            const faltantes = obtenerCamposFaltantes();
             const legajo = document.getElementById('legajo').value.trim();
             const anio = document.getElementById('anioIngreso').value.trim();
             const ing = document.getElementById('ingresoEstudios').value;
@@ -498,13 +653,24 @@
             const totalCampos = Object.keys(archivosValidados).length;
             const todosArchivosValidos = totalCampos > 0 && Object.values(archivosValidados).every(val => val === true);
 
-            if (datosCompletosExtra && todosArchivosValidos) {
+            if (faltantes.length === 0 && datosCompletosExtra && todosArchivosValidos) {
                 btn.disabled = false;
                 btn.className = "w-full py-4 text-lg bg-indigo-600 text-white font-extrabold rounded-2xl shadow-xl hover:bg-indigo-700 cursor-pointer";
+                if (aviso) aviso.classList.add('hidden');
             } else {
                 btn.disabled = true;
                 btn.className = "w-full py-4 text-lg bg-slate-300 text-slate-500 font-extrabold rounded-2xl cursor-not-allowed";
+                if (aviso && lista && mostrarAvisoFaltantes) {
+                    const nombres = faltantes.map(f => f.etiqueta);
+                    if (nombres.length > 0) {
+                        lista.textContent = nombres.join(' • ');
+                        aviso.classList.remove('hidden');
+                    } else {
+                        aviso.classList.add('hidden');
+                    }
+                }
             }
+            return faltantes;
         }
 
         const post = (body) => fetch(WEB_APP_URL, {
@@ -516,6 +682,18 @@
 
         async function enviarFormulario(e) {
             e.preventDefault();
+            mostrarAvisoFaltantes = true;
+            const faltantes = evaluarEstadoBotonEnviar();
+
+            if (faltantes.length > 0) {
+                const primero = faltantes[0].elemento;
+                if (primero) {
+                    primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (typeof primero.focus === 'function') primero.focus();
+                }
+                return;
+            }
+
             document.getElementById('spinnerCarga').classList.remove('hidden');
 
             try {
