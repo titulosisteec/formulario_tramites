@@ -126,6 +126,14 @@
                     <p class="text-xs text-slate-500 font-medium mb-2">(Código de área sin 0 y número sin 15. Ej: 2615999999)</p>
                     <input type="tel" id="telefono" required maxlength="10" minlength="10" inputmode="numeric" oninput="validarSoloNumeros(this); validarFlujoProgresivo();" placeholder=" " class="w-full p-3.5 text-base md:text-lg border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
                 </div>
+
+                <!-- AVISO INTERMEDIO PARA AVANZAR A DATOS ACADÉMICOS -->
+                <div id="avisoEtapaPersonales" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 p-4 rounded-2xl text-sm space-y-1">
+                    <p class="font-extrabold flex items-center gap-2 text-amber-800">
+                        <i class="fa-solid fa-circle-info"></i> Para continuar a Datos Académicos, completá o verificá:
+                    </p>
+                    <p id="listaEtapaPersonales" class="font-medium leading-relaxed"></p>
+                </div>
             </div>
 
             <!-- BLOQUE DINÁMICO SEPARADO Y ORDENADO -->
@@ -187,6 +195,14 @@
                                 <option value="">Seleccionar Sede primero...</option>
                             </select>
                         </div>
+                    </div>
+
+                    <!-- AVISO INTERMEDIO PARA AVANZAR A TRÁMITE -->
+                    <div id="avisoEtapaAcademicos" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 p-4 rounded-2xl text-sm space-y-1">
+                        <p class="font-extrabold flex items-center gap-2 text-amber-800">
+                            <i class="fa-solid fa-circle-info"></i> Para continuar a Trámite, completá o verificá:
+                        </p>
+                        <p id="listaEtapaAcademicos" class="font-medium leading-relaxed"></p>
                     </div>
                 </div>
 
@@ -270,6 +286,19 @@
         let datosConfiguracionGlobal = { carreras: [], sedes: [], tramites: [] };
         let archivosValidados = {};
         let mostrarAvisoFaltantes = false;
+        let tocoEtapaPersonales = false;
+        let tocoEtapaAcademicos = false;
+
+        const IDS_PERSONALES = [
+            'cuil', 'tipoDoc', 'documento', 'apellido', 'nombres',
+            'genero', 'fechaNac', 'lugarNac', 'provincia', 'nacionalidad',
+            'email', 'confirmEmail', 'telefono'
+        ];
+
+        const IDS_ACADEMICOS_Y_SEDE = [
+            'legajo', 'anioIngreso', 'ingresoEstudios', 'otrosEstudios',
+            'sede', 'carrera'
+        ];
 
         function poblarAniosIngreso() {
             const selectAnio = document.getElementById('anioIngreso');
@@ -289,14 +318,26 @@
             if (!form) return;
 
             form.addEventListener('input', function(e) {
-                if (mostrarAvisoFaltantes && e.target && e.target.matches('input, select, textarea')) {
+                const el = e.target;
+                if (!el || !el.matches('input, select, textarea')) return;
+                if (IDS_PERSONALES.includes(el.id)) tocoEtapaPersonales = true;
+                if (IDS_ACADEMICOS_Y_SEDE.includes(el.id)) tocoEtapaAcademicos = true;
+                if (mostrarAvisoFaltantes) {
                     evaluarEstadoBotonEnviar();
+                } else {
+                    actualizarAvisosEtapas();
                 }
             });
 
             form.addEventListener('change', function(e) {
-                if (mostrarAvisoFaltantes && e.target && e.target.matches('input, select, textarea')) {
+                const el = e.target;
+                if (!el || !el.matches('input, select, textarea')) return;
+                if (IDS_PERSONALES.includes(el.id)) tocoEtapaPersonales = true;
+                if (IDS_ACADEMICOS_Y_SEDE.includes(el.id)) tocoEtapaAcademicos = true;
+                if (mostrarAvisoFaltantes) {
                     evaluarEstadoBotonEnviar();
+                } else {
+                    actualizarAvisosEtapas();
                 }
             });
         }
@@ -434,24 +475,68 @@
             }
         }
 
-        function validarFlujoProgresivo() {
-            const cuil = document.getElementById('cuil').value.trim();
-            const tipoDoc = document.getElementById('tipoDoc').value;
-            const documento = document.getElementById('documento').value.trim();
-            const apellido = document.getElementById('apellido').value.trim();
-            const nombres = document.getElementById('nombres').value.trim();
-            const genero = document.getElementById('genero').value;
-            const fechaNac = document.getElementById('fechaNac').value;
-            const lugarNac = document.getElementById('lugarNac').value.trim();
-            const provincia = document.getElementById('provincia').value.trim();
-            const nacionalidad = document.getElementById('nacionalidad').value.trim();
-            const emailValido = validarCoincidenciaEmail();
-            const telefono = document.getElementById('telefono').value.trim();
+        function obtenerPendientesPersonales() {
+            const pendientes = [];
+            if (document.getElementById('cuil').value.trim().length !== 11) pendientes.push('CUIL (11 dígitos)');
+            if (document.getElementById('tipoDoc').value === '') pendientes.push('Tipo de Documento');
+            if (document.getElementById('documento').value.trim().length < 7) pendientes.push('Número de Documento');
+            if (document.getElementById('apellido').value.trim() === '') pendientes.push('Apellido(s)');
+            if (document.getElementById('nombres').value.trim() === '') pendientes.push('Nombre(s)');
+            if (document.getElementById('genero').value === '') pendientes.push('Género');
+            if (document.getElementById('fechaNac').value === '') pendientes.push('Fecha de Nacimiento');
+            if (document.getElementById('lugarNac').value.trim() === '') pendientes.push('Lugar de Nacimiento');
+            if (document.getElementById('provincia').value.trim() === '') pendientes.push('Provincia');
+            if (document.getElementById('nacionalidad').value.trim() === '') pendientes.push('Nacionalidad');
+            const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value.trim());
+            if (!emailValido) pendientes.push('Correo Electrónico');
+            if (!validarCoincidenciaEmail()) pendientes.push('Confirmar Correo Electrónico');
+            if (document.getElementById('telefono').value.trim().length !== 10) pendientes.push('Teléfono (10 dígitos)');
+            return pendientes;
+        }
 
-            const datosPersonalesCompletos = cuil.length === 11 && tipoDoc !== "" && documento.length >= 7 && 
-                                             apellido !== "" && nombres !== "" && genero !== "" && fechaNac !== "" && 
-                                             lugarNac !== "" && provincia !== "" && nacionalidad !== "" && 
-                                             emailValido && telefono.length === 10;
+        function obtenerPendientesAcademicosYSede() {
+            const pendientes = [];
+            if (document.getElementById('legajo').value.trim().length !== 5) pendientes.push('N° de Legajo (5 dígitos)');
+            if (document.getElementById('anioIngreso').value === '') pendientes.push('Año de Ingreso');
+            if (document.getElementById('ingresoEstudios').value === '') pendientes.push('Ingresó con Estudios');
+            if (document.getElementById('otrosEstudios').value === '') pendientes.push('Otros Estudios');
+            if (document.getElementById('sede').value === '') pendientes.push('Sede');
+            if (document.getElementById('carrera').value === '') pendientes.push('Carrera');
+            return pendientes;
+        }
+
+        function actualizarAvisosEtapas() {
+            const avisoPers = document.getElementById('avisoEtapaPersonales');
+            const listaPers = document.getElementById('listaEtapaPersonales');
+            const pendientesPers = obtenerPendientesPersonales();
+
+            if (avisoPers && listaPers) {
+                if (tocoEtapaPersonales && pendientesPers.length > 0) {
+                    listaPers.textContent = pendientesPers.join(' • ');
+                    avisoPers.classList.remove('hidden');
+                } else {
+                    avisoPers.classList.add('hidden');
+                }
+            }
+
+            const avisoAcad = document.getElementById('avisoEtapaAcademicos');
+            const listaAcad = document.getElementById('listaEtapaAcademicos');
+            const bloqueTramiteVisible = !document.getElementById('bloqueTramite').classList.contains('pointer-events-none');
+            const pendientesAcad = obtenerPendientesAcademicosYSede();
+
+            if (avisoAcad && listaAcad) {
+                if (bloqueTramiteVisible && tocoEtapaAcademicos && pendientesAcad.length > 0) {
+                    listaAcad.textContent = pendientesAcad.join(' • ');
+                    avisoAcad.classList.remove('hidden');
+                } else {
+                    avisoAcad.classList.add('hidden');
+                }
+            }
+        }
+
+        function validarFlujoProgresivo() {
+            const pendientesPers = obtenerPendientesPersonales();
+            const datosPersonalesCompletos = pendientesPers.length === 0;
 
             const bloqueTramite = document.getElementById('bloqueTramite');
             if (datosPersonalesCompletos) {
@@ -459,6 +544,7 @@
             } else {
                 bloqueTramite.classList.add('opacity-50', 'pointer-events-none');
             }
+            actualizarAvisosEtapas();
             evaluarEstadoBotonEnviar();
         }
 
