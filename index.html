@@ -240,7 +240,7 @@
                 <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 p-5 rounded-2xl text-sm md:text-base space-y-2 leading-relaxed">
                     <p class="font-bold text-base md:text-lg"><i class="fa-solid fa-circle-info text-amber-600 mr-2"></i> Requisitos para la carga de archivos:</p>
                     <p>• La documentación debe estar digitalizada en <strong>formato PDF</strong>.</p>
-                    <p>• Cada archivo debe pesar <strong>menos de 1 MB</strong>.</p>
+                    <p>• Cada archivo debe pesar <strong>menos de 3 MB</strong>.</p>
                 </div>
 
                 <div id="contenedorArchivos" class="space-y-4"></div>
@@ -282,6 +282,7 @@
 
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby6rVxMgxtUNKu7wN2Ys7swj7A0Kk99obrVS5Hnw6endiDJnyJpGRISth8tOIQaAtJ_/exec";
+        const MAX_TAMANO_ARCHIVO = 3 * 1024 * 1024; // 3 MB
         
         let datosConfiguracionGlobal = { carreras: [], sedes: [], tramites: [] };
         let archivosValidados = {};
@@ -623,8 +624,8 @@
                 if (errP) errP.classList.add('hidden');
             } else if (file.type !== 'application/pdf') {
                 setErrorArchivo('Debe ser formato PDF.');
-            } else if (file.size > 1048576) {
-                setErrorArchivo('El archivo supera el límite permitido de 1 MB. Reducí su tamaño e intentá nuevamente.');
+            } else if (file.size > MAX_TAMANO_ARCHIVO) {
+                setErrorArchivo('El archivo supera el límite permitido de 3 MB. Reducí su tamaño e intentá nuevamente.');
             } else {
                 archivosValidados[idField] = true;
                 iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
